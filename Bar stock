@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar Stock Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #007bff;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .low-stock {
+            background-color: #f8d7da;
+        }
+
+        textarea {
+            width: 200px;
+            height: 50px;
+            margin-top: 5px;
+            padding: 5px;
+        }
+
+        button {
+            margin-top: 5px;
+            padding: 8px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        .center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Bar Stock Management</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Reorder</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody id="inventory-table">
+            <!-- Dynamic inventory items will go here -->
+        </tbody>
+    </table>
+
+    <script>
+        // Sample inventory (you can modify this or add new items)
+        const defaultInventory = [
+            { id: 1, name: 'Whiskey', stock: 20, lowStock: false, notes: '' },
+            { id: 2, name: 'Vodka', stock: 5, lowStock: false, notes: '' },
+            { id: 3, name: 'Rum', stock: 8, lowStock: false, notes: '' },
+            { id: 4, name: 'Gin', stock: 2, lowStock: false, notes: '' }
+        ];
+
+        // Get inventory data from localStorage (if available)
+        let inventory = JSON.parse(localStorage.getItem('inventory')) || defaultInventory;
+
+        // Function to check and mark low stock items
+        function checkLowStock() {
+            inventory.forEach(item => {
+                if (item.stock <= 5) {
+                    item.lowStock = true;
+                }
+            });
+        }
+
+        // Function to render the inventory table
+        function renderInventory() {
+            const tableBody = document.getElementById('inventory-table');
+            tableBody.innerHTML = ''; // Clear the table body before re-rendering
+
+            checkLowStock(); // Update stock info for low stock items
+
+            inventory.forEach(item => {
+                const row = document.createElement('tr');
+                if (item.lowStock) {
+                    row.classList.add('low-stock');
+                }
+
+                // Item name
+                const nameCell = document.createElement('td');
+                nameCell.textContent = item.name;
+                row.appendChild(nameCell);
+
+                // Stock
+                const stockCell = document.createElement('td');
+                stockCell.textContent = item.stock;
+                row.appendChild(stockCell);
+
+                // Reorder and Notes
+                const reorderCell = document.createElement('td');
+                if (item.lowStock) {
+                    const form = document.createElement('form');
+                    form.innerHTML = `
+                        <textarea name="notes" placeholder="Add reorder notes">${item.notes}</textarea>
+                        <button type="submit">Mark as Ordered</button>
+                    `;
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const notes = form.querySelector('textarea').value;
+                        item.notes = notes;
+                        item.lowStock = false; // Mark as reordered
+                        saveInventory();
+                        renderInventory();
+                    });
+                    reorderCell.appendChild(form);
+                } else {
+                    reorderCell.textContent = 'Stock OK';
+                }
+                row.appendChild(reorderCell);
+
+                // Notes
+                const notesCell = document.createElement('td');
+                notesCell.textContent = item.notes;
+                row.appendChild(notesCell);
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Function to save inventory to localStorage
+        function saveInventory() {
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+        }
+
+        // Initial render
+        renderInventory();
+    </script>
+</body>
+</html>
